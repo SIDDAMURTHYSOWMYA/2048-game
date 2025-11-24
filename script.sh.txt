@@ -1,0 +1,33 @@
+#!/bin/bash
+
+URL="http://3.108.235.132"
+MAIL="yourgmail@gmail.com"
+
+LAST_STATUS="unknown"
+
+while true; do
+    STATUS=$(curl -o /dev/null -s -w "%{http_code}" "$URL")
+
+    if [ "$STATUS" -eq 200 ]; then
+        CURRENT_STATUS="UP"
+    else
+        CURRENT_STATUS="DOWN"
+    fi
+
+    # If status changed, send mail
+    if [ "$CURRENT_STATUS" != "$LAST_STATUS" ]; then
+        MESSAGE="Website Status Change Alert
+URL: $URL
+Current Status: $CURRENT_STATUS
+HTTP Code: $STATUS
+Time: $(date)"
+
+        echo "$MESSAGE" | mail -s "ALERT: Website is $CURRENT_STATUS" "$MAIL"
+
+        echo "Email sent — Website is $CURRENT_STATUS"
+    fi
+
+    LAST_STATUS=$CURRENT_STATUS
+
+    sleep 30
+done
